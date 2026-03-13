@@ -85,9 +85,9 @@ class Record:
             else "Birthday is not set"
         )
         return (
-    f"Contact name: {self.name.value}, "
-    f"phones: {phones}, birthday: {birthday}"
-)
+            f"Contact name: {self.name.value}, "
+            f"phones: {phones}, birthday: {birthday}"
+        )
 
 
 class AddressBook(UserDict):
@@ -119,12 +119,18 @@ class AddressBook(UserDict):
                 continue
 
             birthday_date = record.birthday.value.date()
-            birthday_this_year = birthday_date.replace(year=today.year)
+
+            # Handle Feb 29 for non-leap years
+            try:
+                birthday_this_year = birthday_date.replace(year=today.year)
+            except ValueError:
+                birthday_this_year = birthday_date.replace(year=today.year, day=28)
 
             if birthday_this_year < today:
-                birthday_this_year = birthday_this_year.replace(
-                    year=today.year + 1
-                )
+                try:
+                    birthday_this_year = birthday_date.replace(year=today.year + 1)
+                except ValueError:
+                    birthday_this_year = birthday_date.replace(year=today.year + 1, day=28)
 
             days = birthday_this_year.toordinal() - today.toordinal()
 
@@ -179,7 +185,7 @@ def change_contact(args: list[str], book: AddressBook) -> str:
     if record:
         record.edit_phone(old_phone, new_phone)
         return "Phone updated."
-    
+
     else:
         raise KeyError
 
